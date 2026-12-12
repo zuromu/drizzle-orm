@@ -88,7 +88,7 @@ export function buildArrayString(array: any[], sqlType: string): string {
 					return `"${value.toISOString()}"`;
 				}
 			} else if (typeof value === 'object') {
-				return `"${JSON.stringify(value).replaceAll('"', '\\"')}"`;
+				return `"${JSON.stringify(value).replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
 			}
 
 			return `"${value}"`;

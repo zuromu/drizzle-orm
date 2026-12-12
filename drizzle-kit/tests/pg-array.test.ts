@@ -4,6 +4,7 @@ import {
 	date,
 	integer,
 	json,
+	jsonb,
 	pgEnum,
 	pgTable,
 	serial,
@@ -365,6 +366,38 @@ test('array #12: enum empty array default', async (t) => {
 			notNull: false,
 			default: "'{}'",
 			typeSchema: 'public',
+		},
+	});
+});
+
+test('array #13: jsonb array default escapes backslashes before quotes', async (t) => {
+	const from = {
+		test: pgTable('test', {
+			id: serial('id').primaryKey(),
+		}),
+	};
+	const to = {
+		test: pgTable('test', {
+			id: serial('id').primaryKey(),
+			values: jsonb('values').array().default([{ a: 'hello"world', b: 'c:\\path' }]),
+		}),
+	};
+
+	const { statements } = await diffTestSchemas(from, to, []);
+
+	expect(statements.length).toBe(1);
+	expect(statements[0]).toStrictEqual({
+		type: 'alter_table_add_column',
+		tableName: 'test',
+		schema: '',
+		column: {
+			name: 'values',
+			type: 'jsonb[]',
+			primaryKey: false,
+			notNull: false,
+			// Every backslash and quote of the JSON element is escaped for the
+			// PostgreSQL array literal: `\` -> `\\` before `"` -> `\"`.
+			default: String.raw`'{"{\"a\":\"hello\\\"world\",\"b\":\"c:\\\\path\"}"}'`,
 		},
 	});
 });
