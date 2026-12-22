@@ -313,7 +313,7 @@ export function isConfig(data: any): boolean {
 	}
 
 	if ('mode' in data) {
-		if (data['mode'] !== 'default' || data['mode'] !== 'planetscale' || data['mode'] !== undefined) return false;
+		if (data['mode'] !== 'default' && data['mode'] !== 'planetscale' && data['mode'] !== undefined) return false;
 
 		return true;
 	}
