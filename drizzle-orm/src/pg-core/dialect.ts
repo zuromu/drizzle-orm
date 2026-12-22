@@ -424,7 +424,9 @@ export class PgDialect {
 				clauseSql.append(
 					sql` of ${
 						sql.join(
-							Array.isArray(lockingClause.config.of) ? lockingClause.config.of : [lockingClause.config.of],
+							(Array.isArray(lockingClause.config.of) ? lockingClause.config.of : [lockingClause.config.of]).map(
+								(table) => sql.identifier(table[Table.Symbol.Name]),
+							),
 							sql`, `,
 						)
 					}`,
